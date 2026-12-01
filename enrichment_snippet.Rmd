@@ -1,0 +1,83 @@
+*Revised: no override in the Rmd. The enrichment comes from the spreadsheet, so the only required change is to the spreadsheet. Tested: with the rice value changed in a copy of the workbook, the pipeline gives pooled C0 of wheat 12.0, rice 9.5, soy 11.0.*
+
+## 1. Change the spreadsheet (required)
+
+In `Jar-CO2-all-metadata.xlsx`, column `T0_root_13C_at-pct`, set every 13C rice row (124 rows) to the unweighted mean of the three T0 rice pots:
+
+(1.557 + 1.483 + 2.797) / 3 = **1.9457** (was 1.5320)
+
+Wheat (13.966, pots 1, 24, 32) and soy (19.701, pots 50, 62) already equal the unweighted pot means, so they do not change. If the column is a formula or lookup into the EA group-averages sheet, change the source instead: stop the outlier rule from dropping pot 103 for rice. Keep a copy of the old file.
+
+Optional check, to paste right after the `derive` chunk, confirming what the Rmd is now reading:
+
+```r
+dat %>% filter(label == "13C") %>% distinct(crop, atpct_root)   # expect Rice 1.946, Soy 19.701, Wheat 13.966
+```
+
+## 2. Sensitivity of C0 to the enrichment (paste after the Fig. 2 chunks)
+
+```r
+# ---- Sensitivity of C0 to the root enrichment ---------------------------------------------
+# The enrichment actually used is whatever is in T0_root_13C_at-pct in the spreadsheet.
+# This chunk re-runs the partition with other values to show how much C0 depends on it.
+# Pot-level EA-IRMS 13C atom% of the T0 nursery pots (replicates averaged); wheat pot 53
+# is an intact pot, not a T0 pot, so it is not listed.
+t0_root_pots <- tibble::tribble(
+  ~crop,   ~pot, ~atpct_root_pot,
+  "Wheat",    1,  15.62,    # saturated on the EA: a lower bound
+  "Wheat",   24,  18.30,
+  "Wheat",   32,   7.98,
+  "Rice",    47,   1.557,
+  "Rice",    79,   1.483,
+  "Rice",   103,   2.797,
+  "Soy",     50,  17.17,    # saturated: a lower bound
+  "Soy",     62,  22.23     # saturated: a lower bound
+) %>% mutate(crop = factor(crop, levels = levels(labeled$crop)))
+
+c0_given_enrichment <- function(crop_name, E) {
+  d <- labeled %>%
+    filter(crop == crop_name) %>%
+    mutate(f = pmin(pmax((atpct_co2 - atpct_bg) / (E - atpct_bg), 0), 1),
+           flux_root = f * flux_mg_jar_day) %>%
+    arrange(jar, wk) %>%
+    group_by(jar) %>%
+    mutate(cum_root = cum_trap(t_day, flux_root, anchor = "first")) %>%
+    ungroup() %>%
+    mutate(pct = 100 * cum_root / na_if(root_c_mg, 0))
+  fit <- fit_asym(d, yvar = "pct")
+  if (is.null(fit)) NA_real_ else pars_of(fit)$C0
+}
+
+enrich_used <- labeled %>% distinct(crop, E = atpct_root) %>% mutate(scenario = "value in spreadsheet (used)")
+
+enrich_scen <- bind_rows(
+  t0_root_pots %>% transmute(crop, scenario = paste("pot", pot, "only"), E = atpct_root_pot),
+  enrich_used
+) %>%
+  mutate(C0_pct = map2_dbl(as.character(crop), E, c0_given_enrichment)) %>%
+  arrange(crop, E)
+enrich_scen
+
+# Optional: interval from not knowing the pool's pot composition (random pot weights).
+# Separate from the Fig. 2 jar bootstrap, which treats the enrichment as known.
+set.seed(1)
+enrich_mc <- t0_root_pots %>%
+  group_by(crop) %>% group_split() %>%
+  map_dfr(function(g) {
+    draws <- map_dbl(1:300, function(i) {
+      w <- rgamma(nrow(g), 1); w <- w / sum(w)
+      c0_given_enrichment(as.character(g$crop[1]), sum(w * g$atpct_root_pot))
+    })
+    tibble(crop = g$crop[1], C0_lo = quantile(draws, 0.025, na.rm = TRUE),
+           C0_med = median(draws, na.rm = TRUE), C0_hi = quantile(draws, 0.975, na.rm = TRUE))
+  })
+enrich_mc
+```
+
+Tested output (C0, % of root C): wheat 12.0 (pots alone 9.0-22.5; random-weight interval 9.5-19.1), rice 9.5 (pots alone 4.8-20.4; interval 5.4-18.3), soy 11.0 (pots alone 9.7-12.7; interval 9.7-12.6).
+
+## What changes downstream
+- Fig. 2 regenerates on its own (rice C0 drops from 18.2 to about 9.5). Its bootstrap band still treats the enrichment as known, so say so in the caption.
+- Fig. 3 regenerates: rice's litter share of T30 CO2 roughly halves.
+- Any number typed into text, captions or the abstract (C0 values, "rice highest", litter shares) must be updated by hand.
+- Re-save the PNGs; the ones already in the outputs folder are from the old enrichment.

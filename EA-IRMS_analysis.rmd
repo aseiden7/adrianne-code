@@ -159,6 +159,72 @@ root_boxplot_wk40  # Display the week-40 boxplot.
 ggsave_themed("EA_root_13C_at_percent_week40.png", root_boxplot_wk40, width = 9, height = 6)  # Save output.
 ```
 
+## <sup>13</sup>C atom percent excess (APE) in Roots
+
+Same plots as above, but expressed as atom percent excess: the enriched sample's <sup>13</sup>C atom-% minus the background <sup>13</sup>C atom-% of unlabeled plants of the same crop (`isotope == "12C"`, mean of all unlabeled samples for that crop, which are mostly aboveground tissue). The workbook's own `13C APE` column instead subtracts a fixed 1.0981 atom-% for every sample; the crop-matched baseline is about 0.02–0.03 atom-% lower, which matters only for the barely enriched samples.
+
+```{r root-boxplots-APE, fig.width=9, fig.height=6}
+ape_baseline <- ea_data %>%
+  filter(isotope == "12C") %>%  # Unlabeled plants give the natural-abundance background.
+  group_by(crop) %>%
+  summarise(baseline_13C = mean(carbon13, na.rm = TRUE), n_baseline = n(), .groups = "drop")
+ape_baseline  # Show the baseline used for each crop.
+
+enriched_roots_ape <- enriched_roots %>%
+  left_join(ape_baseline %>% select(crop, baseline_13C), by = "crop") %>%
+  mutate(
+    baseline_13C = coalesce(baseline_13C, mean(ape_baseline$baseline_13C)),  # Fall back to the all-crop mean.
+    carbon13_APE = carbon13 - baseline_13C  # Atom percent excess above background.
+  )
+
+root_summary_ape <- enriched_roots_ape %>%
+  filter(crop %in% crop_levels, week %in% c(0, 40)) %>%  # Retain requested crops and weeks.
+  group_by(crop, week) %>%  # Group by crop and decomposition week.
+  summarise(
+    mean_APE = mean(carbon13_APE, na.rm = TRUE),  # Calculate the group mean.
+    se_APE = sd(carbon13_APE, na.rm = TRUE) / sqrt(sum(!is.na(carbon13_APE))),  # Calculate the standard error.
+    .groups = "drop"  # Return an ungrouped table.
+  )
+
+make_root_boxplot_ape <- function(target_week) {
+  plot_data <- enriched_roots_ape %>%
+    filter(crop %in% crop_levels, week == target_week) %>%  # Select the requested week.
+    mutate(crop = factor(crop, levels = crop_levels))  # Preserve crop order.
+  means <- root_summary_ape %>% filter(week == target_week) %>%  # Select matching summaries.
+    mutate(crop = factor(crop, levels = crop_levels))  # Preserve crop order.
+
+  ggplot(plot_data, aes(x = crop, y = carbon13_APE, fill = crop, color = crop)) +
+    geom_hline(yintercept = 0, linetype = "dashed", color = annotation_line_color) +  # Mark background.
+    geom_boxplot(alpha = 0.30, width = 0.62, outlier.shape = NA) +  # Draw each crop's box.
+    geom_jitter(width = 0.10, height = 0, size = 2.8, alpha = 0.85) +  # Show individual observations.
+    # Mean +/- SE error bars and mean markers for each crop.
+    geom_errorbar(
+      data = means,
+      aes(x = crop, y = mean_APE, ymin = mean_APE - se_APE, ymax = mean_APE + se_APE),
+      width = 0.12, linewidth = 0.8, color = crop_color[crop_levels],  # Draw mean +/- SE.
+      inherit.aes = FALSE  # Use only the summary-layer mappings.
+    ) +
+    geom_point(
+      data = means, aes(x = crop, y = mean_APE), shape = 95, size = 8,
+      color = crop_color[crop_levels], inherit.aes = FALSE  # Mark the mean with a dash.
+    ) +
+    scale_x_discrete(labels = crop_labels[crop_levels]) +  # Use readable crop labels.
+    scale_fill_manual(values = crop_color[crop_levels], guide = "none") +  # Color box fills.
+    scale_color_manual(values = crop_color[crop_levels], guide = "none") +  # Color outlines and points.
+    labs(x = element_blank(), y = "¹³C atom percent excess (APE)",
+         title = paste("Roots at week", target_week)) +  # Label the figure.
+    plot_theme  # Apply common styling.
+}
+
+root_boxplot_ape_t0 <- make_root_boxplot_ape(0)  # Build the T0 boxplot.
+root_boxplot_ape_t0  # Display the T0 boxplot.
+ggsave_themed("EA_root_13C_APE_T0.png", root_boxplot_ape_t0, width = 9, height = 6)  # Save T0 output.
+
+root_boxplot_ape_wk40 <- make_root_boxplot_ape(40)  # Build the week-40 boxplot.
+root_boxplot_ape_wk40  # Display the week-40 boxplot.
+ggsave_themed("EA_root_13C_APE_week40.png", root_boxplot_ape_wk40, width = 9, height = 6)  # Save output.
+```
+
 # Initial root composition scatterplots
 ## <sup>13</sup>C and Root Elemental Composition at T0
 

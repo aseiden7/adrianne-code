@@ -403,25 +403,25 @@ summarise_by_crop <- function(df, yvar, by_label = FALSE) {
 ```{r plot-cumulative}
 cum_summary <- summarise_by_crop(flux, "cum_mg")
 
-ggplot(cum_summary, aes(t_wk, mean, colour = crop, fill = crop)) +
-  geom_vline(xintercept = c(10, 20, 30), linetype = "dotted", colour = "grey60") +
-  geom_ribbon(aes(ymin = mean - se, ymax = mean + se), alpha = 0.18, colour = NA) +
+ggplot(cum_summary, aes(t_wk, mean, color = crop, fill = crop)) +
+  geom_vline(xintercept = c(10, 20, 30), linetype = "dotted", color = "grey60") +
+  geom_ribbon(aes(ymin = mean - se, ymax = mean + se), alpha = 0.18, color = NA) +
   geom_line(linewidth = 0.8) +
   geom_point(size = 1.6) +
-  scale_colour_manual(values = crop_colors) +
+  scale_color_manual(values = crop_colors) +
   scale_fill_manual(values = crop_colors) +
   labs(x = "Weeks since T0", y = expression("Cumulative "*CO[2]*"-C (mg jar"^-1*")"),
-       colour = NULL, fill = NULL,
+       color = NULL, fill = NULL,
        title = "Cumulative respired C by crop (mean ± SE)",
        subtitle = "Dotted lines mark destructive harvests; replicate number drops at each one")
 ```
 
 ```{r plot-n, fig.height=3}
 # How many jars sit behind each point above. Read the two plots together.
-ggplot(cum_summary, aes(t_wk, n, colour = crop)) +
+ggplot(cum_summary, aes(t_wk, n, color = crop)) +
   geom_step(linewidth = 0.7) +
-  scale_colour_manual(values = crop_colors) +
-  labs(x = "Weeks since T0", y = "Jars contributing", colour = NULL)
+  scale_color_manual(values = crop_colors) +
+  labs(x = "Weeks since T0", y = "Jars contributing", color = NULL)
 ```
 
 **Dropout matters.** The mean at week 31 comes from the T30 cohort only, while the mean at
@@ -434,34 +434,34 @@ jars throughout:
 flux_bal <- filter(flux, harvest == "T30")
 
 summarise_by_crop(flux_bal, "cum_mg") %>%
-  ggplot(aes(t_wk, mean, colour = crop, fill = crop)) +
-  geom_ribbon(aes(ymin = mean - se, ymax = mean + se), alpha = 0.18, colour = NA) +
+  ggplot(aes(t_wk, mean, color = crop, fill = crop)) +
+  geom_ribbon(aes(ymin = mean - se, ymax = mean + se), alpha = 0.18, color = NA) +
   geom_line(linewidth = 0.8) + geom_point(size = 1.6) +
-  scale_colour_manual(values = crop_colors) + scale_fill_manual(values = crop_colors) +
+  scale_color_manual(values = crop_colors) + scale_fill_manual(values = crop_colors) +
   labs(x = "Weeks since T0", y = expression("Cumulative "*CO[2]*"-C (mg jar"^-1*")"),
-       colour = NULL, fill = NULL, title = "Balanced cohort: T30 jars only")
+       color = NULL, fill = NULL, title = "Balanced cohort: T30 jars only")
 ```
 
 # Normalized cumulative flux
 
 ```{r plot-normalized}
 p_root <- summarise_by_crop(filter(flux, crop != "No plant"), "cum_pct_root") %>%
-  ggplot(aes(t_wk, mean, colour = crop, fill = crop)) +
-  geom_ribbon(aes(ymin = mean - se, ymax = mean + se), alpha = 0.18, colour = NA) +
+  ggplot(aes(t_wk, mean, color = crop, fill = crop)) +
+  geom_ribbon(aes(ymin = mean - se, ymax = mean + se), alpha = 0.18, color = NA) +
   geom_line(linewidth = 0.8) + geom_point(size = 1.5) +
-  scale_colour_manual(values = crop_colors) + scale_fill_manual(values = crop_colors) +
+  scale_color_manual(values = crop_colors) + scale_fill_manual(values = crop_colors) +
   labs(x = "Weeks since T0", y = "Cumulative C respired (% of T0 root C)",
-       colour = NULL, fill = NULL,
+       color = NULL, fill = NULL,
        title = "(a) Normalized to root C added",
        subtitle = "Total CO2, not litter-derived CO2 — values can exceed 100%")
 
 p_jar <- summarise_by_crop(flux, "cum_pct_jar") %>%
-  ggplot(aes(t_wk, mean, colour = crop, fill = crop)) +
-  geom_ribbon(aes(ymin = mean - se, ymax = mean + se), alpha = 0.18, colour = NA) +
+  ggplot(aes(t_wk, mean, color = crop, fill = crop)) +
+  geom_ribbon(aes(ymin = mean - se, ymax = mean + se), alpha = 0.18, color = NA) +
   geom_line(linewidth = 0.8) + geom_point(size = 1.5) +
-  scale_colour_manual(values = crop_colors) + scale_fill_manual(values = crop_colors) +
+  scale_color_manual(values = crop_colors) + scale_fill_manual(values = crop_colors) +
   labs(x = "Weeks since T0", y = "Cumulative C respired (% of T0 total jar C)",
-       colour = NULL, fill = NULL,
+       color = NULL, fill = NULL,
        title = "(b) Normalized to total jar C",
        subtitle = "Includes no-plant controls")
 
@@ -501,13 +501,13 @@ flux_cc <- flux %>%
   )
 
 summarise_by_crop(flux_cc, "excess_pct_root") %>%
-  ggplot(aes(t_wk, mean, colour = crop, fill = crop)) +
-  geom_hline(yintercept = 0, colour = "grey70") +
-  geom_ribbon(aes(ymin = mean - se, ymax = mean + se), alpha = 0.18, colour = NA) +
+  ggplot(aes(t_wk, mean, color = crop, fill = crop)) +
+  geom_hline(yintercept = 0, color = "grey70") +
+  geom_ribbon(aes(ymin = mean - se, ymax = mean + se), alpha = 0.18, color = NA) +
   geom_line(linewidth = 0.8) + geom_point(size = 1.5) +
-  scale_colour_manual(values = crop_colors) + scale_fill_manual(values = crop_colors) +
+  scale_color_manual(values = crop_colors) + scale_fill_manual(values = crop_colors) +
   labs(x = "Weeks since T0", y = "Excess CO2-C over control (% of T0 root C)",
-       colour = NULL, fill = NULL, title = "Control-corrected cumulative flux")
+       color = NULL, fill = NULL, title = "Control-corrected cumulative flux")
 ```
 
 # ¹³C partitioning: percent of labeled litter respired
@@ -607,12 +607,12 @@ labeled %>%
             median = median(pct_root_respired, na.rm = TRUE),
             q25 = quantile(pct_root_respired, 0.25, na.rm = TRUE),
             q75 = quantile(pct_root_respired, 0.75, na.rm = TRUE), .groups = "drop") %>%
-  ggplot(aes(t_wk, median, colour = crop, fill = crop)) +
-  geom_ribbon(aes(ymin = q25, ymax = q75), alpha = 0.18, colour = NA) +
+  ggplot(aes(t_wk, median, color = crop, fill = crop)) +
+  geom_ribbon(aes(ymin = q25, ymax = q75), alpha = 0.18, color = NA) +
   geom_line(linewidth = 0.9) + geom_point(size = 1.8) +
-  scale_colour_manual(values = crop_colors) + scale_fill_manual(values = crop_colors) +
+  scale_color_manual(values = crop_colors) + scale_fill_manual(values = crop_colors) +
   labs(x = "Weeks since T0", y = "Litter C respired (% of T0 root C, median)",
-       colour = NULL, fill = NULL,
+       color = NULL, fill = NULL,
        title = "Percent of labeled root litter respired (median, outlier-robust)",
        subtitle = "Diagnostic view only -- use the mean-based plot once root_c_mg is corrected")
 ```
@@ -726,12 +726,12 @@ lab_fits %>%
 ```{r fit-k-boxplot, fig.height=4}
 jar_fits %>%
   filter(!is.na(k_wk), k_wk < 5) %>%   # drop numerically absurd fits before plotting
-  ggplot(aes(crop, k_wk, colour = crop, fill = crop)) +
+  ggplot(aes(crop, k_wk, color = crop, fill = crop)) +
   geom_boxplot(outlier.shape = NA, width = 0.55, alpha = 0.5) +
   geom_jitter(aes(shape = harvest), width = 0.15, size = 1.8, alpha = 0.8) +
-  scale_colour_manual(values = crop_colors) +
+  scale_color_manual(values = crop_colors) +
   scale_fill_manual(values = crop_colors, guide = "none") +
-  guides(shape = guide_legend(override.aes = list(colour = annotation_text_color,
+  guides(shape = guide_legend(override.aes = list(color = annotation_text_color,
                                                   fill = annotation_text_color))) +
   labs(x = NULL, y = expression("k (week"^-1*")"), shape = "Harvest cohort",
        title = "Per-jar decay constants")
@@ -758,15 +758,437 @@ pred <- crop_fits %>%
 
 ggplot() +
   geom_point(data = filter(flux, crop != "No plant"),
-             aes(t_day / 7, cum_mg, colour = crop), alpha = 0.25, size = 0.9) +
-  geom_line(data = pred, aes(wk, cum_mg, colour = crop), linewidth = 1) +
+             aes(t_day / 7, cum_mg, color = crop), alpha = 0.25, size = 0.9) +
+  geom_line(data = pred, aes(wk, cum_mg, color = crop), linewidth = 1) +
   facet_wrap(~ label) +
-  scale_colour_manual(values = crop_colors) +
+  scale_color_manual(values = crop_colors) +
   labs(x = "Weeks since T0", y = expression("Cumulative "*CO[2]*"-C (mg jar"^-1*")"),
-       colour = NULL, title = "Single-exponential fits over all jar-level observations")
+       color = NULL, title = "Single-exponential fits over all jar-level observations")
+
+##Check the label noise
+
+t30_final <- flux %>%
+  filter(harvest == "T30") %>%
+  group_by(jar) %>%
+  summarise(crop = first(crop), label = first(label),
+            final_cum_mg = max(cum_mg), .groups = "drop")
+
+t30_final %>%
+  group_by(crop, label) %>%
+  summarise(n = n(), mean = mean(final_cum_mg), sd = sd(final_cum_mg),
+            min = min(final_cum_mg), max = max(final_cum_mg), .groups = "drop")
+
+ggplot(t30_final, aes(interaction(crop, label, sep = " · "), final_cum_mg, color = crop)) +
+  geom_jitter(width = 0.12, size = 2.4) +
+  stat_summary(fun = mean, geom = "point", shape = 95, size = 9, color = "white") +
+  scale_color_manual(values = crop_colors) +
+  labs(x = NULL, y = expression("Final cumulative "*CO[2]*"-C (mg jar"^-1*")"),
+       color = NULL, title = "T30 total CO2 by crop and label",
+       subtitle = "Same crop, different label should not differ; white bar = mean") +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+
+
+##Fixed-time metrics and average k
+labeled <- labeled %>%
+  mutate(k_avg_wk = ifelse(pct_root_respired < 100,
+                           -log(1 - pct_root_respired / 100) / (t_day / 7), NA_real_))
+
+fixed_time_metrics <- labeled %>%
+  filter(wk %in% c(5, 11, 21, 31)) %>%
+  group_by(crop, wk) %>%
+  summarise(n = n(), day = round(mean(t_day)),
+            pct_mean = mean(pct_root_respired),
+            pct_se   = sd(pct_root_respired) / sqrt(n),
+            mg_mean  = mean(cum_root_mg),
+            mg_se    = sd(cum_root_mg) / sqrt(n),
+            k_avg_wk = mean(k_avg_wk, na.rm = TRUE), .groups = "drop")
+fixed_time_metrics
+
+##Pooled litter-derived fits with bootstrap CIs
+# Resample jars with replacement within harvest cohort, refit the pooled curve
+boot_pars <- function(df, yvar, B = 500, seed = 42) {
+  set.seed(seed)
+  jar_tbl <- distinct(df, jar, harvest)
+  by_jar  <- split(df, df$jar)
+  map_dfr(seq_len(B), function(b) {
+    picked <- jar_tbl %>%
+      group_by(harvest) %>%
+      slice_sample(prop = 1, replace = TRUE) %>%
+      pull(jar)
+    pars_of(fit_asym(bind_rows(unname(by_jar[as.character(picked)])), yvar))
+  })
+}
+
+summarise_boot <- function(df, yvar, B = 500) {
+  est <- pars_of(fit_asym(df, yvar))
+  bt  <- filter(boot_pars(df, yvar, B), !is.na(k_wk))
+  tibble(C0 = est$C0, C0_lo = unname(quantile(bt$C0, 0.025)), C0_hi = unname(quantile(bt$C0, 0.975)),
+         k_wk = est$k_wk, k_lo = unname(quantile(bt$k_wk, 0.025)), k_hi = unname(quantile(bt$k_wk, 0.975)),
+         halflife_wk = est$halflife_wk, B_ok = nrow(bt))
+}
+
+litter_fits <- labeled %>%
+  group_by(crop) %>%
+  group_modify(~ bind_rows(
+    mutate(summarise_boot(.x, "pct_root_respired"), unit = "pct_root"),
+    mutate(summarise_boot(.x, "cum_root_mg"),       unit = "mg")
+  )) %>%
+  ungroup()
+
+litter_fits %>% mutate(across(where(is.numeric), ~ round(.x, 3)))
+
+# Per-jar test of k (reuses lab_fits from the per-jar section)
+lab_k <- filter(lab_fits, !is.na(k_wk))
+kruskal.test(k_wk ~ crop, data = lab_k)
+pairwise.wilcox.test(lab_k$k_wk, lab_k$crop, p.adjust.method = "holm")
+
+##The plot
+fit_curves <- labeled %>%
+  group_by(crop) %>%
+  group_modify(function(.x, .y) {
+    fit <- fit_asym(.x, "pct_root_respired")
+    tibble(t_day = seq(0, max(.x$t_day), length.out = 200)) %>%
+      mutate(pct = predict(fit, newdata = data.frame(t = t_day)))
+  }) %>%
+  ungroup() %>%
+  mutate(t_wk = t_day / 7)
+
+leg_df <- litter_fits %>%
+  filter(unit == "pct_root") %>%
+  # plotmath string (C[0] = subscript, ^-1 = superscript); parsed into an expression below
+  mutate(lab = sprintf('"%s: "*C[0]*" = %.1f%% [%.1f-%.1f], k = %.2f wk"^-1*" [%.2f-%.2f]"',
+                       crop, C0, C0_lo, C0_hi, k_wk, k_lo, k_hi))
+legend_labels <- setNames(parse(text = leg_df$lab), as.character(leg_df$crop))
+
+ggplot() +
+  geom_line(data = labeled, aes(t_day / 7, pct_root_respired, group = jar, color = crop),
+            alpha = 0.3, linewidth = 0.4) +
+  geom_line(data = fit_curves, aes(t_wk, pct, color = crop), linewidth = 1.2) +
+  scale_color_manual(values = crop_colors, breaks = names(legend_labels), labels = legend_labels) +
+  labs(x = "Weeks since T0", y = "Litter C respired (% of T0 root C)", color = NULL,
+       title = "Litter-derived respiration: pooled single-exponential fits",
+       subtitle = "Thin = individual 13C jars; thick = pooled fit; [ ] = 95% bootstrap CI over jars") +
+  theme(legend.position = "bottom") +
+  guides(color = guide_legend(ncol = 1))
 ```
 
-## Optional: two-pool model and model comparison
+# Poster figures: litter-derived respiration (Fig. 2) and CO2 source partition (Fig. 3)
+
+## Fig. 2. Litter-derived C respired through time, by crop (ordered by suberin content)
+
+**What is plotted.** For every 13C-labeled jar, cumulative litter-derived CO2-C (`cum_root_mg`) expressed as a percentage of that jar's estimated T0 root C (`pct_root_respired`). Litter-derived flux is the total flux multiplied by the root fraction from the two-source mixing model, $f_{root} = (at\%_{CO_2} - at\%_{bg}) / (at\%_{root} - at\%_{bg})$, with background from the 12C jars of the same crop and week (global background for wheat, which has no 12C jars), integrated through time with the trapezoid rule.
+
+**Why litter-derived rather than total CO2.** Total jar CO2 is roughly 89-97% soil-derived (see Fig. 3), and soil-derived CO2 varied by more than 10 mg between jars of the same crop. Only the isotope partition isolates the root contribution. **Why a percentage.** Root C added differs 2.5-fold across crops (about 7, 12 and 18 mg), so absolute mg mainly reflects how much root was added. The percentage is the fraction of the added root C that was respired.
+
+**Curve.** A single exponential through the origin, $C(t) = C_0(1 - e^{-kt})$, fitted by `nls` (`SSasympOrig`) to all jars of a crop pooled. This is a descriptive summary of the mean trajectory. $C_0$ is the fitted plateau of respired litter C. It is a lower bound on C consumed (biomass, DOC and mineral-associated C are not counted), and the one-pool form does not mean there is only one pool. $k$ is not shown, because $k$ and $C_0$ are anticorrelated when the plateau is barely reached, and the $k$ intervals overlap among crops.
+
+**Uncertainty.** Weekly measurements from the same jar are autocorrelated, so the usual `nls` standard errors (which treat every observation as independent) would be too narrow. Instead I use a nonparametric bootstrap whose resampling unit is the **jar**, stratified by harvest cohort (T10, T20, T30), because jars were the independently randomized units and each cohort contributes data over a different time span. Each of B = 500 resamples is refit, and the ribbon and the $C_0$ interval are the 2.5th-97.5th percentiles across refits (refits that fail to converge are dropped and counted).
+
+**Limits to keep in mind.** The rice label is weak (root 1.53 atom% vs. a background near 1.085), so rice is the least certain curve. Later weeks include fewer jars because cohorts were harvested, so curve ends rest on T30 jars only (n = 4 per crop). The T0 root-C denominator is a crop composite, not measured per bag.
+
+```{r fig2-boot}
+boot_litter <- function(df, yvar = "pct_root_respired", B = 500, seed = 42) {
+  set.seed(seed)
+  jar_tbl <- distinct(df, jar, harvest)
+  by_jar  <- split(df, df$jar)
+  grid    <- seq(0, max(df$t_day), length.out = 100)
+
+  draws <- lapply(seq_len(B), function(b) {
+    picked <- jar_tbl %>%
+      group_by(harvest) %>%
+      slice_sample(prop = 1, replace = TRUE) %>%   # resample jars within cohort
+      pull(jar)
+    fit <- fit_asym(bind_rows(unname(by_jar[as.character(picked)])), yvar)
+    if (is.null(fit)) return(NULL)
+    list(C0 = unname(coef(fit)[["Asym"]]),
+         curve = unname(predict(fit, newdata = data.frame(t = grid))))
+  })
+  draws <- Filter(Negate(is.null), draws)
+
+  est <- fit_asym(df, yvar)
+  curves <- do.call(rbind, lapply(draws, `[[`, "curve"))
+  list(
+    curve = tibble(t_wk = grid / 7,
+                   est = unname(predict(est, newdata = data.frame(t = grid))),
+                   lo  = apply(curves, 2, quantile, 0.025),
+                   hi  = apply(curves, 2, quantile, 0.975)),
+    C0 = tibble(C0 = unname(coef(est)[["Asym"]]),
+                lo = quantile(sapply(draws, `[[`, "C0"), 0.025),
+                hi = quantile(sapply(draws, `[[`, "C0"), 0.975),
+                boot_ok = length(draws), boot_requested = B)
+  )
+}
+
+fig2_boot <- labeled %>%
+  group_by(crop) %>%
+  group_map(~ boot_litter(.x), .keep = TRUE)
+names(fig2_boot) <- levels(droplevels(labeled$crop))
+
+fig2_curves <- bind_rows(lapply(names(fig2_boot), function(n) mutate(fig2_boot[[n]]$curve, crop = n)))
+fig2_C0     <- bind_rows(lapply(names(fig2_boot), function(n) mutate(fig2_boot[[n]]$C0,    crop = n)))
+fig2_C0
+```
+
+```{r fig2-plot, fig.width=10, fig.height=4.2}
+suberin_lab <- c(Wheat = "Wheat",
+                 Rice  = "Rice",
+                 Soy   = "Soy")
+
+fig2_data   <- labeled %>% mutate(panel = factor(suberin_lab[as.character(crop)], levels = suberin_lab))
+fig2_curves <- fig2_curves %>% mutate(crop = factor(crop, levels = names(suberin_lab)),
+                                      panel = factor(suberin_lab[as.character(crop)], levels = suberin_lab))
+fig2_ann <- fig2_C0 %>%
+  mutate(crop = factor(crop, levels = names(suberin_lab)),
+         panel = factor(suberin_lab[as.character(crop)], levels = suberin_lab),
+         # plotmath has no "\n"; atop() stacks the two lines
+         lab = sprintf('atop(C[0]*" = %.1f%%", "[%.1f-%.1f]")', C0, lo, hi))
+
+fig2 <- ggplot() +
+  geom_line(data = fig2_data, aes(t_day / 7, pct_root_respired, group = jar, color = crop),
+            alpha = 0.35, linewidth = 0.4) +
+  geom_ribbon(data = fig2_curves, aes(t_wk, ymin = lo, ymax = hi, fill = crop), alpha = 0.25) +
+  geom_line(data = fig2_curves, aes(t_wk, est, color = crop), linewidth = 1.3) +
+  geom_text(data = fig2_ann, aes(x = Inf, y = -Inf, label = lab),
+            hjust = 1.05, vjust = -0.4, size = 4, fontface = "bold", parse = TRUE,
+            color = annotation_text_color) +
+  facet_wrap(~ panel, nrow = 1) +
+  scale_color_manual(values = crop_colors, guide = "none") +
+  scale_fill_manual(values = crop_colors, guide = "none") +
+  labs(x = "Weeks since start of incubation",
+       y = "Litter C respired (% of root C added)",
+       title = "Litter-derived respiration did not follow the suberin gradient",
+       subtitle = "Thin lines: individual 13C jars. Thick line and band: pooled single-exponential fit with 95% bootstrap interval (jars resampled within harvest cohort).\nC0 = fitted plateau, with 95% interval. n = 12 jars per crop; curve ends rest on T30 jars (n = 4).") +
+  theme(strip.text = element_text(face = "bold", size = 12),
+        plot.subtitle = element_text(color = annotation_text_color, size = 9))
+fig2
+ggsave_themed("fig2_litter_derived_respiration.png", fig2, width = 10, height = 4.2, dpi = 300)
+```
+
+### Fig. 2 alternative: one panel (crops overlaid)
+
+Same data, fits and bootstrap bands as above, drawn on shared axes so the three curves can be compared directly. Crop is identified by color and by direct labels (ordered by suberin: wheat < rice < soy). Individual jars are omitted here to limit overplotting; keep the three-panel version if you want to show jar-level spread.
+
+```{r fig2-onepanel, fig.width=7.5, fig.height=5}
+fig2_one <- ggplot() +
+  geom_ribbon(data = fig2_curves, aes(t_wk, ymin = lo, ymax = hi, fill = crop), alpha = 0.15) +
+  geom_line(data = fig2_curves, aes(t_wk, est, color = crop), linewidth = 1.4) +
+  geom_text(data = fig2_curves %>% group_by(crop) %>% slice_max(t_wk, n = 1) %>% ungroup() %>%
+              left_join(fig2_C0 %>% transmute(crop = factor(crop, levels = names(suberin_lab)),
+                                              C0, c0_lo = lo, c0_hi = hi), by = "crop") %>%
+              mutate(lab = sprintf("%s: C[0] = %.1f%% [%.1f-%.1f]", crop, C0, c0_lo, c0_hi),
+                     # one-line labels; wheat sits above its line, soy and rice below theirs so they don't collide
+                     # text colour: crop colour darkened 25% toward black on the light theme only
+                     txt_col = {
+                       base <- crop_colors[tolower(as.character(crop))]
+                       if (theme_suffix == "-light") rgb(t(col2rgb(base) * 0.75), maxColorValue = 255) else base
+                     },
+                     # one-line labels; wheat sits above its line, soy and rice below theirs so they don't collide
+                     vj  = c(Wheat = -0.5, Rice = 1.5, Soy = 1.5)[as.character(crop)]),
+            aes(t_wk, est, label = lab, colour = I(txt_col), vjust = vj),
+            hjust = 1.02, size = 3.7, fontface = "bold", show.legend = FALSE) +
+  scale_color_manual(values = crop_colors, guide = "none") +
+  scale_fill_manual(values = crop_colors, guide = "none") +
+  labs(x = "Weeks since start of incubation",
+       y = "Respired root-C (% of added)",
+       title = "Litter-derived respiration did not follow the suberin gradient",
+       subtitle = "Pooled single-exponential fits with 95% bootstrap bands (jars resampled within harvest cohort).\nC0 = fitted plateau [95% interval]. Suberin: wheat < rice < soy.") +
+  theme(plot.subtitle = element_text(color = annotation_text_color, size = 9))
+fig2_one
+ggsave_themed("fig2_litter_derived_respiration_onepanel.png", fig2_one, width = 7.5, height = 5, dpi = 300)
+```
+
+## Root 13C enrichment by pot (independent samples only)
+
+**What this does.** Reads the workbook that keeps analytical replicates as separate rows (`ea-data-for-R-with-dups.xlsx`), averages replicates *within each pot and week* so that each pot contributes one value, and then summarises across pots. The table reports the number of independent pots (not rows), mean, SD, SE, range, and how many of the pot values come from samples flagged "Saturated; enrichment is underestimated" in the EA-IRMS comments. The figure shows every pot individually.
+
+**Why.** Replicate analyses of one sample are not independent observations, so counting them inflates n. Averaging them first and then taking the SD across pots makes the SD and SE describe pot-to-pot variation, which is what limits how well a single crop-level enrichment value represents the root material in any given jar. No samples are excluded here: with only 2-4 pots per crop and week, a rule such as "drop points beyond 1.1 SD" mechanically flags the most extreme pot (for n = 3 the largest possible z-score is 1.15), so it says nothing about whether that pot is wrong.
+
+**Saturation flag.** Samples whose comment contains "Saturated" had detector saturation; the reported value is an estimate and the true enrichment is higher. Treat those pot values as lower bounds.
+
+**Assumptions to state if asked.** Replicates within a pot are technical replicates of the same material (averaged with equal weight); pots are independent of each other; no outlier exclusion.
+
+```{r ea-pot-level, fig.width=9, fig.height=6}
+library(dplyr)
+library(readxl)
+library(ggplot2)
+
+ea_dups <- read_excel(file.path(box_base, "Salk Institute Project/AKS Salk files/EA_files/ea-data-for-R-with-dups.xlsx")) %>%
+  rename(carbon13 = `13C (at-%)`, comment13 = `13C Comment`, sample_type = `sample-type`) %>%
+  mutate(week = as.numeric(week), pot = as.character(pot))
+
+roots_pot <- ea_dups %>%
+  filter(isotope == "13C", sample_type == "roots", crop %in% c("wheat", "rice", "soy")) %>%
+  group_by(crop, week, pot) %>%                               # one value per pot and week
+  summarise(n_rep     = n(),                                  # analytical replicates behind it
+            carbon13  = mean(carbon13, na.rm = TRUE),         # replicates averaged within pot
+            saturated = any(grepl("Saturated", comment13), na.rm = TRUE),
+            .groups = "drop") %>%
+  mutate(crop = factor(crop, levels = c("wheat", "rice", "soy")))
+
+roots_pot_summary <- roots_pot %>%
+  group_by(crop, week) %>%
+  summarise(n_pots = n(),
+            mean   = mean(carbon13),
+            sd     = sd(carbon13),
+            se     = sd / sqrt(n_pots),
+            min    = min(carbon13), max = max(carbon13),
+            n_saturated = sum(saturated),
+            .groups = "drop")
+knitr::kable(roots_pot_summary, digits = 2,
+             caption = "Root 13C (atom-%) by crop and week; n_pots = independent pots")
+
+pot_plot <- ggplot(roots_pot, aes(x = factor(week), y = carbon13, color = crop)) +
+  geom_point(aes(shape = saturated), size = 3.2, alpha = 0.9,
+             position = position_jitter(width = 0.08, height = 0, seed = 1)) +
+  geom_text(aes(label = pot), size = 3, nudge_x = 0.22, show.legend = FALSE) +
+  facet_wrap(~ crop, nrow = 1, labeller = labeller(crop = crop_labels)) +
+  scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 17),
+                     labels = c(`FALSE` = "not flagged", `TRUE` = "saturated (value is a lower bound)"),
+                     name = NULL) +
+  guides(shape = guide_legend(override.aes = list(color = annotation_text_color))) +
+  scale_color_manual(values = crop_color[c("wheat", "rice", "soy")], guide = "none") +
+  labs(x = "Week", y = "Root 13C (atom-%)",
+       title = "Root 13C enrichment by pot",
+       subtitle = "Each point is one pot (replicates averaged); labels are pot numbers")
+pot_plot
+ggsave_themed("EA_root_13C_by_pot.png", pot_plot, width = 9, height = 6)
+```
+
+## Sensitivity of C0 to the enrichment
+
+```{r sensitivity-C0}
+# ---- Sensitivity of C0 to the root enrichment ---------------------------------------------
+# The enrichment actually used is whatever is in T0_root_13C_at-pct in the spreadsheet.
+# This chunk re-runs the partition with other values to show how much C0 depends on it.
+# Pot-level EA-IRMS 13C atom% of the T0 nursery pots (replicates averaged); wheat pot 53
+# is an intact pot, not a T0 pot, so it is not listed.
+t0_root_pots <- tibble::tribble(
+  ~crop,   ~pot, ~atpct_root_pot,
+  "Wheat",    1,  15.62,    # saturated on the EA: a lower bound
+  "Wheat",   24,  18.30,
+  "Wheat",   32,   7.98,
+  "Rice",    47,   1.557,
+  "Rice",    79,   1.483,
+  "Rice",   103,   2.797,
+  "Soy",     50,  17.17,    # saturated: a lower bound
+  "Soy",     62,  22.23     # saturated: a lower bound
+) %>% mutate(crop = factor(crop, levels = levels(labeled$crop)))
+
+c0_given_enrichment <- function(crop_name, E) {
+  d <- labeled %>%
+    filter(crop == crop_name) %>%
+    mutate(f = pmin(pmax((atpct_co2 - atpct_bg) / (E - atpct_bg), 0), 1),
+           flux_root = f * flux_mg_jar_day) %>%
+    arrange(jar, wk) %>%
+    group_by(jar) %>%
+    mutate(cum_root = cum_trap(t_day, flux_root, anchor = "first")) %>%
+    ungroup() %>%
+    mutate(pct = 100 * cum_root / na_if(root_c_mg, 0))
+  fit <- fit_asym(d, yvar = "pct")
+  if (is.null(fit)) NA_real_ else pars_of(fit)$C0
+}
+
+enrich_used <- labeled %>% distinct(crop, E = atpct_root) %>% mutate(scenario = "value in spreadsheet (used)")
+
+enrich_scen <- bind_rows(
+  t0_root_pots %>% transmute(crop, scenario = paste("pot", pot, "only"), E = atpct_root_pot),
+  enrich_used
+) %>%
+  mutate(C0_pct = map2_dbl(as.character(crop), E, c0_given_enrichment)) %>%
+  arrange(crop, E)
+enrich_scen
+
+# Optional: interval from not knowing the pool's pot composition (random pot weights).
+# Separate from the Fig. 2 jar bootstrap, which treats the enrichment as known.
+set.seed(1)
+enrich_mc <- t0_root_pots %>%
+  group_by(crop) %>% group_split() %>%
+  map_dfr(function(g) {
+    draws <- map_dbl(1:300, function(i) {
+      w <- rgamma(nrow(g), 1); w <- w / sum(w)
+      c0_given_enrichment(as.character(g$crop[1]), sum(w * g$atpct_root_pot))
+    })
+    tibble(crop = g$crop[1], C0_lo = quantile(draws, 0.025, na.rm = TRUE),
+           C0_med = median(draws, na.rm = TRUE), C0_hi = quantile(draws, 0.975, na.rm = TRUE))
+  })
+enrich_mc
+```
+
+## Fig. 3. Where the CO2 came from: litter-derived vs. soil-derived (T30 jars)
+
+**What is plotted.** For the 13C jars of the T30 cohort (n = 4 per crop), cumulative CO2-C through the final sampling (week 31), split into litter-derived (isotope mixing model, as above) and soil-derived (total minus litter-derived, computed per jar). Bars are crop means, error bars are the standard error of the *total*, and points are individual jars' totals. The dashed line is the mean total of the no-plant control jars (12C, same cohort). Bar labels give the root C added and the litter-derived share of total CO2.
+
+**Why this figure.** Earlier posters showed total cumulative CO2. This panel shows why total CO2 cannot rank crops by litter decomposition: the litter contribution is a small slice of a total dominated by soil respiration, and the between-jar spread in total CO2 is larger than the entire litter contribution.
+
+**Statistics, and why there are no tests.** Only descriptive statistics are given (means, SE, individual jars, and the min-max range of the per-jar litter share). With n = 4 jars per crop and between-jar SDs of about 5-11 mg of CO2-C, the smallest detectable difference in total CO2 is about 12 mg, larger than any crop's litter contribution (1-3 mg), so a significance test of total CO2 between crops would be uninformative. The litter share is a per-jar ratio averaged across jars, which is why it need not equal mean litter mg divided by mean total mg. **Assumptions to state if asked:** soil-derived CO2 is obtained by subtraction, so it inherits all mixing-model uncertainty (not propagated here), most importantly for rice (weak label) and wheat (global background). The total is measured directly.
+
+```{r fig3-data}
+t30_part <- labeled %>%
+  filter(harvest == "T30") %>%
+  group_by(jar) %>%
+  slice_max(wk, n = 1, with_ties = FALSE) %>%     # final sampling of each T30 jar (week 31)
+  ungroup() %>%
+  transmute(jar, crop, wk,
+            total_mg  = cum_mg,
+            litter_mg = cum_root_mg,
+            soil_mg   = cum_mg - cum_root_mg,
+            share_pct = 100 * cum_root_mg / cum_mg,
+            root_c_mg)
+
+noplant_total <- flux %>%
+  filter(crop == "No plant", harvest == "T30") %>%
+  group_by(jar) %>%
+  summarise(total_mg = max(cum_mg), .groups = "drop")
+
+t30_part_summary <- t30_part %>%
+  group_by(crop) %>%
+  summarise(n = n(),
+            root_c_added = mean(root_c_mg),
+            total_mean  = mean(total_mg),  total_se  = sd(total_mg) / sqrt(n), total_max = max(total_mg),
+            litter_mean = mean(litter_mg), soil_mean = mean(soil_mg),
+            share_mean = mean(share_pct), share_min = min(share_pct), share_max = max(share_pct),
+            .groups = "drop")
+noplant_mean <- mean(noplant_total$total_mg)
+print(as.data.frame(t30_part_summary %>% mutate(across(where(is.numeric), ~ round(.x, 2)))))
+cat("No-plant total (mean, n =", nrow(noplant_total), "):", round(noplant_mean, 1), "mg\n")
+```
+
+```{r fig3-plot, fig.width=6.5, fig.height=5}
+bar_dat <- t30_part_summary %>%
+  mutate(xlab = factor(sprintf("%s\nroot C added: %.1f mg", crop, root_c_added),
+                       levels = sprintf("%s\nroot C added: %.1f mg", crop, root_c_added))) %>%
+  select(crop, xlab, Soil = soil_mean, Litter = litter_mean) %>%
+  pivot_longer(c(Soil, Litter), names_to = "source", values_to = "mg") %>%
+  mutate(source = factor(source, levels = c("Litter", "Soil")),   # stack order: litter on top
+         fill_key = ifelse(source == "Litter", as.character(crop), "Soil-derived"))
+
+jar_pts <- t30_part %>%
+  left_join(distinct(bar_dat, crop, xlab), by = "crop")
+tot_dat <- t30_part_summary %>%
+  left_join(distinct(bar_dat, crop, xlab), by = "crop") %>%
+  mutate(lab = sprintf("litter-derived: %.1f%% of total\n(per-jar range %.1f-%.1f%%)", share_mean, share_min, share_max))
+
+fig3 <- ggplot(bar_dat, aes(xlab, mg)) +
+  geom_col(aes(fill = fill_key), width = 0.62, color = "grey25", linewidth = 0.3) +
+  geom_errorbar(data = tot_dat, aes(x = xlab, ymin = total_mean - total_se, ymax = total_mean + total_se),
+                inherit.aes = FALSE, width = 0.15, color = annotation_text_color) +
+  geom_jitter(data = jar_pts, aes(xlab, total_mg), inherit.aes = FALSE,
+              width = 0.1, height = 0, size = 1.8, shape = 21, fill = "white", color = "grey20") +
+  geom_text(data = tot_dat, aes(x = xlab, y = pmax(total_mean + total_se, total_max) + 2, label = lab),
+            inherit.aes = FALSE, size = 3.4, lineheight = 0.95, vjust = 0, color = annotation_text_color) +
+  geom_hline(yintercept = noplant_mean, linetype = "dashed", color = annotation_text_color) +
+  scale_fill_manual(values = c(crop_colors, "Soil-derived" = "grey80"), guide = "none") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.14))) +
+  labs(x = NULL, y = expression("Cumulative "*CO[2]*"-C through week 31 (mg jar"^-1*")"),
+       title = "Most jar CO2 was soil-derived",
+       subtitle = sprintf("Grey = soil-derived; color = litter-derived. Bars: mean of T30 13C jars (n = 4); points: individual jars;\nerror bar: SE of total; dashed line: no-plant control mean (%.0f mg, n = %d).", noplant_mean, nrow(noplant_total))) +
+  theme(plot.subtitle = element_text(color = annotation_text_color, size = 8))
+fig3
+ggsave_themed("fig3_co2_source_partition.png", fig3, width = 6.5, height = 5, dpi = 300)
+```
+
+
+<!-- ## Optional: two-pool model and model comparison
 
 A single exponential forces one labile pool with one rate. If residuals are structured
 (early points under-predicted, late points over-predicted), a two-pool model usually fits
@@ -808,12 +1230,12 @@ crop_fits %>%
     t_day = .y$t_day[complete.cases(.y$cum_mg) & is.finite(.y$cum_mg)],
     r     = residuals(.x)))) %>%
   select(crop, label, res) %>% unnest(res) %>%
-  ggplot(aes(t_day / 7, r, colour = crop)) +
-  geom_hline(yintercept = 0, colour = "grey70") +
+  ggplot(aes(t_day / 7, r, color = crop)) +
+  geom_hline(yintercept = 0, color = "grey70") +
   geom_point(alpha = 0.5, size = 0.9) +
   facet_wrap(~ label) +
-  scale_colour_manual(values = crop_colors) +
-  labs(x = "Weeks since T0", y = "Residual (mg C)", colour = NULL)
+  scale_color_manual(values = crop_colors) +
+  labs(x = "Weeks since T0", y = "Residual (mg C)", color = NULL)
 ```
 
 # Sensitivity: how much does the interpolation rule matter?
@@ -881,9 +1303,9 @@ flux %>%
          llin = cum_loglin(t_day, flux_mg_jar_day)) %>%
   select(t_day, trap, llin) %>%
   pivot_longer(c(trap, llin), names_to = "rule", values_to = "cum_mg") %>%
-  ggplot(aes(t_day / 7, cum_mg, colour = rule)) +
+  ggplot(aes(t_day / 7, cum_mg, color = rule)) +
   geom_line(linewidth = 0.8) + geom_point(size = 1.4) +
-  labs(x = "Weeks since sealing", y = "Cumulative CO2-C (mg)", colour = NULL,
+  labs(x = "Weeks since sealing", y = "Cumulative CO2-C (mg)", color = NULL,
        title = paste("Interpolation rules compared, jar", example_jar))
 ```
 
@@ -934,4 +1356,4 @@ noise. This is the cheapest available explanation for a crop-specific mass-balan
 exceedance, and it is distinguishable from priming — priming should show up in the
 control-corrected series as well, whereas a bad composite affects only the
 root-C-normalized quantities. If any archived T0 root material remains, running C% on
-individual litterbags for the crop that overshoots would settle it directly.
+individual litterbags for the crop that overshoots would settle it directly. -->
