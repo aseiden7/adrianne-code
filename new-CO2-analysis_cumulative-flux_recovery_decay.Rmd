@@ -929,6 +929,10 @@ fig2_C0     <- bind_rows(lapply(names(fig2_boot), function(n) mutate(fig2_boot[[
 fig2_C0
 ```
 
+## Litter-derived respiration through time, by crop (Fig. 2) - One panel
+
+Using 13C partitioning. Thick lines: pooled single-exponential fits with 95% bootstrap bands (jars resampled within harvest cohort).\nC0 = fitted plateau [95% interval]. Suberin: wheat < rice < soy.
+
 ```{r fig2-plot, fig.width=10, fig.height=4.2}
 suberin_lab <- c(Wheat = "Wheat",
                  Rice  = "Rice",
@@ -956,8 +960,8 @@ fig2 <- ggplot() +
   scale_fill_manual(values = crop_colors, guide = "none") +
   labs(x = "Weeks since start of incubation",
        y = "Litter C respired (% of root C added)",
-       title = "Litter-derived respiration did not follow the suberin gradient",
-       subtitle = "Thin lines: individual 13C jars. Thick line and band: pooled single-exponential fit with 95% bootstrap interval (jars resampled within harvest cohort).\nC0 = fitted plateau, with 95% interval. n = 12 jars per crop; curve ends rest on T30 jars (n = 4).") +
+       title = "Litter-derived respiration",
+       subtitle = "13C partitioning") +
   theme(strip.text = element_text(face = "bold", size = 12),
         plot.subtitle = element_text(color = annotation_text_color, size = 9))
 fig2
@@ -966,10 +970,14 @@ ggsave_themed("fig2_litter_derived_respiration.png", fig2, width = 10, height = 
 
 ### Fig. 2 alternative: one panel (crops overlaid)
 
-Same data, fits and bootstrap bands as above, drawn on shared axes so the three curves can be compared directly. Crop is identified by color and by direct labels (ordered by suberin: wheat < rice < soy). Individual jars are omitted here to limit overplotting; keep the three-panel version if you want to show jar-level spread.
+Same data, fits and bootstrap bands as above, drawn on shared axes so the three curves can be compared directly. Crop is identified by color and by direct labels (ordered by suberin: wheat < rice < soy). Two versions differ only in how individual 13C jars are drawn beneath the fits: (a) each measurement as a small semi-transparent point, (b) each jar as a thin line (slightly thicker than in the three-panel figure).
 
-```{r fig2-onepanel, fig.width=7.5, fig.height=5}
-fig2_one <- ggplot() +
+```{r fig2-onepanel-fn}
+# Builds the one-panel figure on top of a jar-level layer (drawn first so fits and bands sit on top).
+# jar_layer: a ggplot layer for the individual jars; jar_desc: subtitle text describing that layer.
+make_fig2_one <- function(jar_layer, jar_desc) {
+  ggplot() +
+  jar_layer +
   geom_ribbon(data = fig2_curves, aes(t_wk, ymin = lo, ymax = hi, fill = crop), alpha = 0.15) +
   geom_line(data = fig2_curves, aes(t_wk, est, color = crop), linewidth = 1.4) +
   geom_text(data = fig2_curves %>% group_by(crop) %>% slice_max(t_wk, n = 1) %>% ungroup() %>%
@@ -979,7 +987,8 @@ fig2_one <- ggplot() +
                      # one-line labels; wheat sits above its line, soy and rice below theirs so they don't collide
                      # text colour: crop colour darkened 25% toward black on the light theme only
                      txt_col = {
-                       base <- crop_colors[tolower(as.character(crop))]
+                       # crop_colors is keyed by title-case crop names (Wheat/Rice/Soy), matching the factor levels
+                       base <- crop_colors[as.character(crop)]
                        if (theme_suffix == "-light") rgb(t(col2rgb(base) * 0.75), maxColorValue = 255) else base
                      },
                      # one-line labels; wheat sits above its line, soy and rice below theirs so they don't collide
@@ -990,11 +999,32 @@ fig2_one <- ggplot() +
   scale_fill_manual(values = crop_colors, guide = "none") +
   labs(x = "Weeks since start of incubation",
        y = "Respired root-C (% of added)",
-       title = "Litter-derived respiration did not follow the suberin gradient",
-       subtitle = "Pooled single-exponential fits with 95% bootstrap bands (jars resampled within harvest cohort).\nC0 = fitted plateau [95% interval]. Suberin: wheat < rice < soy.") +
+       title = "Litter-derived respiration",
+       subtitle = paste0(jar_desc, " 13C partitioning.")) +
   theme(plot.subtitle = element_text(color = annotation_text_color, size = 9))
-fig2_one
-ggsave_themed("fig2_litter_derived_respiration_onepanel.png", fig2_one, width = 7.5, height = 5, dpi = 300)
+}
+```
+
+#### (a) Individual jar measurements as points
+
+```{r fig2-onepanel-points, fig.width=7.5, fig.height=5}
+fig2_one_pts <- make_fig2_one(
+  geom_point(data = fig2_data, aes(t_day / 7, pct_root_respired, color = crop),
+             size = 1.2, alpha = 0.35, stroke = 0),
+  "Points: individual 13C jar measurements.")
+fig2_one_pts
+ggsave_themed("fig2_litter_derived_respiration_onepanel_points.png", fig2_one_pts, width = 7.5, height = 5, dpi = 300)
+```
+
+#### (b) Individual jars as thin lines
+
+```{r fig2-onepanel-lines, fig.width=7.5, fig.height=5}
+fig2_one_lines <- make_fig2_one(
+  geom_line(data = fig2_data, aes(t_day / 7, pct_root_respired, group = jar, color = crop),
+            alpha = 0.35, linewidth = 0.5),
+  "Thin lines: individual 13C jars.")
+fig2_one_lines
+ggsave_themed("fig2_litter_derived_respiration_onepanel_lines.png", fig2_one_lines, width = 7.5, height = 5, dpi = 300)
 ```
 
 ## Root 13C enrichment by pot (independent samples only)
