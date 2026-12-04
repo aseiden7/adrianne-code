@@ -2296,26 +2296,26 @@ print_square_plot(combined_change_plot_wk10_wk40)
 
 **Problem 1: closure.** The three region proportions of every spectrum sum to 1 (each is a region area divided by the sum of the three region areas). The three percent changes of one tissue in one pot are therefore not free: they satisfy $p_{s}\Delta_s + p_{c}\Delta_c + p_{m}\Delta_m = 0$, where $p$ is the wk10 proportion. Only two of the three are independent. If only the simple-plant signal falls, the other two proportions rise automatically, even if their absolute signals did not change. Plotting the three regions as three separate points treats one piece of information as three.
 
-**Fix: log-ratio coordinates.** A composition of three parts has two degrees of freedom, so I describe each spectrum with two numbers, each a log of a ratio between regions (isometric log-ratio, ILR, "balances"):
+**Fix: two log ratios.** A composition of three parts has two degrees of freedom, so I describe each spectrum with two numbers, each the natural log of a ratio between regions:
 
-- `plant_vs_microbial` $= \sqrt{2/3}\,\ln\!\big(\sqrt{s\cdot c}\,/\,m\big)$. Higher = relatively more plant-derived (simple and complex together) than microbial signal.
-- `simple_vs_complex` $= \sqrt{1/2}\,\ln(s/c)$. Higher = relatively more aliphatic than aromatic/phenolic signal.
+- `plant_vs_microbial` $= \ln\!\big((s + c)\,/\,m\big)$. Higher = relatively more plant-derived signal (simple and complex added together) than microbial signal.
+- `simple_vs_complex` $= \ln(s/c)$. Higher = relatively more aliphatic than aromatic/phenolic signal.
 
-These match the "total plant : microbial" and "simple : complex" ratios already in the Rmd. Because they are logs of ratios, the total area cancels, so closure no longer ties them together. The change for each pot and tissue is the difference of coordinates between wk40 and wk10 (a log fold change in the ratio; symmetric, with no division by a baseline).
+These are the logs of the "total plant : microbial" and "simple : complex" ratios already in the Rmd. Plant is the *sum* of the simple and complex regions, so it represents total plant-derived signal; summing parts with a shared meaning into one group ("amalgamation") is standard in compositional data analysis. Because each is a log of a ratio, the total area cancels, so the normalization no longer forces the two to move together. The change for each pot and tissue is the wk40 value minus the wk10 value, i.e. ln(ratio at wk40 / ratio at wk10): a log fold change in the ratio, symmetric, with no division by a baseline. For small changes, 100 × this value is close to the percent change in the ratio.
 
-**Problem 2: pseudoreplication.** A pot is the independent unit: its three regions, and its two coordinates, are measured on the same material. The fix is to give each pot exactly one point in each plot and one row in each model.
+**Problem 2: pseudoreplication.** A pot is the independent unit: its three regions, and its two log ratios, are measured on the same material. The fix is to give each pot exactly one point in each plot and one row in each model.
 
 **Problem 3: crop as a confounder.** If wheat and soy both differ from rice in root and soil change for reasons unrelated to any root-to-soil link, a line through all pots reflects crop differences. I therefore report the slope two ways: pooled, and adjusted for crop (`soil ~ crop + root`). With 7 pots the adjusted model has few residual degrees of freedom, so treat it as a robustness check, not as a test.
 
-**Inference with 7 pots.** The slope's p-value comes from a permutation test (soil changes shuffled across pots, 10,000 times), which avoids the normality assumption of the usual t-test. I also give the slope's 95% interval, the range of slopes when each pot is left out in turn, and Holm-adjusted p-values for the two coordinates. This is exploratory: with this n a significant slope would still depend heavily on individual pots.
+**Inference with 7 pots.** The slope's p-value comes from a permutation test (soil changes shuffled across pots, 10,000 times), which avoids the normality assumption of the usual t-test. I also give the slope's 95% interval, the range of slopes when each pot is left out in turn, and Holm-adjusted p-values for the two log ratios. This is exploratory: with this n a significant slope would still depend heavily on individual pots.
 
 **Spectra used.** The pot-level proportions come from `wk10_vals` and `wk40_vals` exactly as built in the percent-change chunk, so the anomalous wk10 spectra that were re-run are excluded and nothing is averaged.
 
 **What this cannot show.** A negative slope means pots whose roots shifted one way had soils that shifted the opposite way. It does not show that compounds moved from roots to soil. Proportions are not masses, and the line has no expected slope of -1.
 
-```{r drifts-ilr-data}
-ilr_pm <- function(s, c, m) sqrt(2/3) * log(sqrt(s * c) / m)   # plant vs microbial
-ilr_sc <- function(s, c)    sqrt(1/2) * log(s / c)            # simple vs complex
+```{r drifts-logratio-data}
+lr_pm <- function(s, c, m) log((s + c) / m)   # plant (simple + complex summed) vs microbial
+lr_sc <- function(s, c)    log(s / c)         # simple vs complex
 
 # wk10_vals already excludes the anomalous wk10 spectra that were re-run (see the earlier percent-change chunk),
 # so one spectrum per pot, tissue and timepoint goes in here.
@@ -2325,31 +2325,31 @@ pot_wide <- inner_join(wk10_vals, wk40_vals, by = c("crop", "ID"))
 prop_cols <- grep("_prop_(root|soil)_wk(10|40)$", names(pot_wide), value = TRUE)
 stopifnot(all(pot_wide[prop_cols] > 0, na.rm = TRUE))
 
-d_ilr <- function(tissue, fun) {
+d_lr <- function(tissue, fun) {
   g <- function(region, wk) pot_wide[[sprintf("%s_prop_%s_wk%d", region, tissue, wk)]]
   if (fun == "pm") {
-    ilr_pm(g("simple_plant", 40), g("complex_plant", 40), g("microbial", 40)) -
-      ilr_pm(g("simple_plant", 10), g("complex_plant", 10), g("microbial", 10))
+    lr_pm(g("simple_plant", 40), g("complex_plant", 40), g("microbial", 40)) -
+      lr_pm(g("simple_plant", 10), g("complex_plant", 10), g("microbial", 10))
   } else {
-    ilr_sc(g("simple_plant", 40), g("complex_plant", 40)) -
-      ilr_sc(g("simple_plant", 10), g("complex_plant", 10))
+    lr_sc(g("simple_plant", 40), g("complex_plant", 40)) -
+      lr_sc(g("simple_plant", 10), g("complex_plant", 10))
   }
 }
 
-pot_ilr <- bind_rows(
+pot_lr <- bind_rows(
   tibble(crop = pot_wide$crop, ID = pot_wide$ID, coord = "Plant vs. microbial",
-         root = d_ilr("root", "pm"), soil = d_ilr("soil", "pm")),
+         root = d_lr("root", "pm"), soil = d_lr("soil", "pm")),
   tibble(crop = pot_wide$crop, ID = pot_wide$ID, coord = "Simple vs. complex plant",
-         root = d_ilr("root", "sc"), soil = d_ilr("soil", "sc"))
+         root = d_lr("root", "sc"), soil = d_lr("soil", "sc"))
 ) %>%
   mutate(crop = factor(crop, levels = c("wheat", "rice", "soy")),
          coord = factor(coord, levels = c("Plant vs. microbial", "Simple vs. complex plant")))
 
-# the check from the text: one row per pot per coordinate
-pot_ilr %>% count(coord, crop)
+# the check from the text: one row per pot per log ratio
+pot_lr %>% count(coord, crop)
 ```
 
-```{r drifts-ilr-stats}
+```{r drifts-logratio-stats}
 slope_stats <- function(df, B = 10000, seed = 1) {
   set.seed(seed)
   fit    <- lm(soil ~ root, data = df)
@@ -2367,27 +2367,27 @@ slope_stats <- function(df, B = 10000, seed = 1) {
          slope_crop_adj = coef(adj)[["root"]], resid_df_adj = adj$df.residual)
 }
 
-ilr_stats <- pot_ilr %>%
+lr_stats <- pot_lr %>%
   group_by(coord) %>%
   group_modify(~ slope_stats(.x)) %>%
   ungroup() %>%
   mutate(p_holm = p.adjust(p_perm, method = "holm"),
          p_holm_lm = p.adjust(p_lm, method = "holm"))
-knitr::kable(ilr_stats %>% mutate(across(where(is.numeric), ~ round(.x, 3))))
+knitr::kable(lr_stats %>% mutate(across(where(is.numeric), ~ round(.x, 3))))
 ```
 
-```{r drifts-ilr-plot, fig.width=9, fig.height=4.6}
-ilr_ann <- ilr_stats %>%
+```{r drifts-logratio-plot, fig.width=9, fig.height=4.6}
+lr_ann <- lr_stats %>%
   mutate(lab = sprintf("slope = %.2f [%.2f, %.2f]\np = %.3f (t-test), %.3f (permutation)\nn = %d pots",
                        slope, ci_lo, ci_hi, p_lm, p_perm, n_pots))
 
-fig_ilr <- ggplot(pot_ilr, aes(root, soil)) +
+fig_lr <- ggplot(pot_lr, aes(root, soil)) +
   geom_hline(yintercept = 0, colour = annotation_line_color) +
   geom_vline(xintercept = 0, colour = annotation_line_color) +
   geom_smooth(method = "lm", formula = y ~ x, colour = annotation_text_color,
               fill = "grey60", alpha = 0.25, linewidth = 0.6) +
   geom_point(aes(colour = crop), size = 3.6) +
-  geom_text(data = ilr_ann, aes(x = Inf, y = Inf, label = lab), inherit.aes = FALSE,
+  geom_text(data = lr_ann, aes(x = Inf, y = Inf, label = lab), inherit.aes = FALSE,
             hjust = 1.03, vjust = 1.1, size = 3.3, colour = annotation_text_color) +
   facet_wrap(~ coord, scales = "free") +
   scale_colour_manual(values = crop_colors, labels = crop_labels, name = "Crop") +
@@ -2397,21 +2397,21 @@ fig_ilr <- ggplot(pot_ilr, aes(root, soil)) +
        subtitle = "One point per pot. Line: pooled linear fit with 95% band. Up = relatively more plant-derived (left) or more aliphatic (right).") +
   theme(strip.text = element_text(face = "bold", size = 14),
         plot.subtitle = element_text(colour = annotation_text_color, size = 8.5))
-fig_ilr
-ggsave(file.path(outputs_folder, paste0("root_vs_soil_ilr_change_wk10_wk40", theme_suffix, ".png")),
-       fig_ilr, width = 9, height = 4.6, dpi = 300)
+fig_lr
+ggsave(file.path(outputs_folder, paste0("root_vs_soil_logratio_change_wk10_wk40", theme_suffix, ".png")),
+       fig_lr, width = 9, height = 4.6, dpi = 300)
 ```
 
-## Alternative: one panel, shapes for the two coordinates
+## Alternative: one panel, shapes for the two log ratios
 
-Same data and the same per-coordinate fits as above. Shape (and line type) mark the coordinate, colour marks the crop, and each coordinate gets its own line. There is deliberately no line through all points, because each pot appears once per coordinate. The two coordinates share axes here, so the plant-vs-microbial changes look compressed.
+Same data and the same per-log-ratio fits as above. Shape (and line type) mark the log ratio, colour marks the crop, and each log ratio gets its own line. There is deliberately no line through all points, because each pot appears once per log ratio. The two log ratios share axes here, so the plant-vs-microbial changes look compressed.
 
-```{r drifts-ilr-onepanel, fig.width=7.5, fig.height=6.4}
+```{r drifts-logratio-onepanel, fig.width=7.5, fig.height=6.4}
 coord_lab <- setNames(sprintf("%s\nslope %.2f [%.2f, %.2f]; p = %.3f (t-test), %.3f (perm.)",
-                              ilr_stats$coord, ilr_stats$slope, ilr_stats$ci_lo, ilr_stats$ci_hi, ilr_stats$p_lm, ilr_stats$p_perm),
-                      as.character(ilr_stats$coord))
+                              lr_stats$coord, lr_stats$slope, lr_stats$ci_lo, lr_stats$ci_hi, lr_stats$p_lm, lr_stats$p_perm),
+                      as.character(lr_stats$coord))
 
-fig_ilr_1 <- ggplot(pot_ilr, aes(root, soil)) +
+fig_lr_1 <- ggplot(pot_lr, aes(root, soil)) +
   geom_hline(yintercept = 0, colour = annotation_line_color) +
   geom_vline(xintercept = 0, colour = annotation_line_color) +
   geom_smooth(aes(linetype = coord), method = "lm", formula = y ~ x, se = FALSE,
@@ -2430,7 +2430,7 @@ fig_ilr_1 <- ggplot(pot_ilr, aes(root, soil)) +
        subtitle = "One point per pot per log-ratio (n = 7 pots). Lines: separate linear fits per log-ratio; brackets: 95% CI of slope (t-based).") +
   theme(legend.position = "bottom", legend.box = "vertical",
         plot.subtitle = element_text(colour = annotation_text_color, size = 8.5))
-fig_ilr_1
-ggsave(file.path(outputs_folder, paste0("root_vs_soil_ilr_change_onepanel", theme_suffix, ".png")),
-       fig_ilr_1, width = 7.5, height = 6.4, dpi = 300)
+fig_lr_1
+ggsave(file.path(outputs_folder, paste0("root_vs_soil_logratio_change_onepanel", theme_suffix, ".png")),
+       fig_lr_1, width = 7.5, height = 6.4, dpi = 300)
 ```
